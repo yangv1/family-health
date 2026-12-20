@@ -589,7 +589,7 @@ body {
 
 <!-- ══════════════════════════════════════════════════════
      DATA_SNAPSHOT（結構化資料 — 全站唯一資料來源）
-     本註解版本＝下方 schemaVersion（目前 2.2）；改動欄位定義時兩處須同步
+     本註解版本＝下方 schemaVersion（目前 2.3）；改動欄位定義時兩處須同步
 
      用途：
        1. 頁面載入時由 JS 讀取並動態渲染全部內容
@@ -602,7 +602,7 @@ body {
        - 事件依 date 自動排序（新→舊），無需手動排列
        - 近期行程、待追蹤事項、成員卡警示均由資料自動衍生
 
-     欄位標準（schema v2.2）：
+     欄位標準（schema v2.3）：
        members[]     id / page / name / avatar / badges[] / metaSuffix / emptyText / hidden
        events[]      member / date(ISO排序用) / dateDisplay(顯示覆寫，選填) / title / meta
                      type(看診紀錄|用藥變化|檢查結果|症狀觀察) / followUp / followUpTag / followUpNote
@@ -614,7 +614,9 @@ body {
                      frequency / lastDate / nextDate / nextNote / upcomingText(近期行程顯示文字)
        schedules[]   member / lines[]（服藥時間表）
        observations[] member / date(ISO 或 "長期") / dateDisplay(顯示覆寫，選填) / text / action
-                     （其他身體狀況區塊：時間｜情形｜處置；長期固定置底）
+                     resolved(true=已改善，選填) / resolvedNote(改善說明，選填)
+                     （其他身體狀況區塊：時間｜情形｜處置；長期固定置底；
+                       resolved=true 收入「查看已改善狀況」折疊區，比照舊用藥）
        pending[]     member / text / level(alert=總覽待追蹤顯示 | memo=備忘不顯示)
 
      顯示慣例：
@@ -643,8 +645,8 @@ body {
        - 事件標籤由 type 對應；followUp=true 加「待追蹤」（followUpTag 可覆寫文字）
 ══════════════════════════════════════════════════════ -->
 <script type="application/json" id="DATA_SNAPSHOT">{
-  "schemaVersion": 2.2,
-  "lastUpdate": "2026-10-19",
+  "schemaVersion": 2.3,
+  "lastUpdate": "2026-12-20",
   "members": [
     {
       "id": "M01",
@@ -658,10 +660,6 @@ body {
         },
         {
           "text": "B型肝炎帶原",
-          "style": "blue"
-        },
-        {
-          "text": "青光眼（術後追蹤）",
           "style": "blue"
         },
         {
@@ -734,13 +732,23 @@ body {
       "meta": "家庭牙醫 · 下排 8 顆",
       "type": "看診紀錄",
       "followUp": true,
-      "followUpNote": "下次回診日期待確認",
+      "followUpNote": "12/7、12/14、12/18 回診內容未提供；下次 12/24",
       "detail": "2026/9/21 14:00 於家庭牙醫拔除下排中間 8 顆牙（其中 4–6 顆原為假牙），後續陸續植牙。",
       "updates": [
         {
           "date": "2026-10-19",
           "title": "裝暫時假牙",
           "text": "下排 8 顆裝上暫時假牙，後續陸續植牙。下次回診日期待確認。"
+        },
+        {
+          "date": "2026-12-14",
+          "title": "回診與改期",
+          "text": "12/7、12/14 已回診（內容未提供）。原訂 12/21 取消，改約 12/18 13:50、12/24 14:40。"
+        },
+        {
+          "date": "2026-12-18",
+          "title": "12/18 回診",
+          "text": "已回診（內容未提供）。下次回診：2026/12/24 14:40。"
         }
       ]
     },
@@ -806,6 +814,11 @@ body {
           "date": "2026-09-11",
           "title": "尿動力檢查",
           "text": "檢查結果正常。後續術後追蹤時間待確認。"
+        },
+        {
+          "date": "2026-11-06",
+          "title": "11/6 術後回診",
+          "text": "吳銘斌醫師，8 診間（依預約掛號單收錄），看診內容未提供。"
         }
       ]
     },
@@ -947,7 +960,7 @@ body {
       "type": "看診紀錄",
       "followUp": true,
       "detail": "症狀：自律神經失調。開立：NICAMET(50)、TAEE(5)、SINLIHAUL(20)、THIAMINE 100（早晚各一）。",
-      "followUpNote": "觀察期 1 週，10/23 回診確認後續用藥",
+      "followUpNote": "12/9 減藥後觀察，12/23 回診；若穩定可能直接延續拿藥",
       "updates": [
         {
           "date": "2022-06-29",
@@ -968,6 +981,26 @@ body {
           "date": "2026-10-16",
           "title": "轉回春霖診所（蘇春霖醫師）",
           "text": "近期睡眠狀況、腳筋緊繃及腳踝關節痠痛轉差，媽決定由樂行診所轉回春霖診所，先開 1 週藥觀察，10/23 回診。<br>用藥：樂行三藥全部停用，改服春霖 5 種（皆晚上 1 次、7 天份）：YUNGKEN(200) 1 顆、RIVOTRIL(2) 1 顆、SINLIHAUL(20) 1 顆、BROMAZIN(6) 半顆、TRYNOL(10) 1 顆。<br>服藥反應：第 1 天正常；第 2 天起白天明顯疲倦嗜睡，當晚未服藥，半夜 2 點醒來後改服贊安諾（樂行剩餘藥，偶發）；隔天早上仍略有睡意，但比第 2 天輕。"
+        },
+        {
+          "date": "2026-10-21",
+          "title": "10/21 回診調藥",
+          "text": "YUNGKEN(200) 1 顆、RIVOTRIL(2) 1 顆、SINLIHAUL(20) 1 顆、BROMAZIN(6) 半顆、TONE F.C.(10) 半顆，皆晚上 1 次，4 天份。TRYNOL(10) 未再開立。"
+        },
+        {
+          "date": "2026-10-28",
+          "title": "10/28 回診調藥",
+          "text": "TONE F.C.(10) 停，改 CLOBAZAM(10) 1 顆；其餘 4 種不變，皆晚上 1 次，14 天份。"
+        },
+        {
+          "date": "2026-11",
+          "title": "11 月取藥",
+          "text": "取藥 1 次，延續 10/28 藥單（日期未記）。"
+        },
+        {
+          "date": "2026-12-09",
+          "title": "12/9 提早換藥",
+          "text": "因早上疲倦、開車有危險，提早換藥：RIVOTRIL(2) 減為半顆、BROMAZIN(6) 停；YUNGKEN(200)、SINLIHAUL(20)、CLOBAZAM(10) 各 1 顆不變，皆晚上 1 次，14 天份。下次約 12/23 回診，若換藥後穩定，可能直接延續拿藥。"
         }
       ]
     },
@@ -1140,12 +1173,22 @@ body {
   "medications": [
     {
       "member": "M01",
-      "name": "易安穩-Exforge F.C. 5/160mg",
+      "name": "安普新-Exfopine F.C. 5/160mg",
       "status": "服用中",
       "dept": "家醫科",
       "timingDisplay": "每日一次飯後",
+      "startDate": "2026-12-03",
+      "detail": "高血壓用藥。2026/12/3 協和家醫回診（侯盈仲醫師），因易安穩缺貨改服，成分及劑量相同（amlodipine/valsartan 5/160mg）。28 天份。永信藥品膜衣錠。"
+    },
+    {
+      "member": "M01",
+      "name": "易安穩-Exforge F.C. 5/160mg",
+      "status": "已停藥",
+      "dept": "家醫科",
+      "timingDisplay": "每日一次飯後",
       "startDate": "2026-09-10",
-      "detail": "高血壓用藥。2026/9/10 協和家醫回診，因安壓雙好缺貨改服，成分及劑量相同（amlodipine/valsartan 5/160mg）。原廠 Novartis 膜衣錠。"
+      "detail": "高血壓用藥。2026/9/10 協和家醫回診，因安壓雙好缺貨改服，成分及劑量相同（amlodipine/valsartan 5/160mg）。原廠 Novartis 膜衣錠。2026/12/3 因缺貨停用，改服安普新（成分劑量相同）。",
+      "stopDate": "2026-12-03"
     },
     {
       "member": "M01",
@@ -1213,19 +1256,19 @@ body {
     {
       "member": "M02",
       "name": "Premarin 陰道乳膏（Estrogen Conj.）",
-      "status": "服用中",
+      "status": "已停藥",
       "dept": "婦產科",
       "timingDisplay": "1g 睡前",
       "startDate": "2026-06-01",
-      "detail": "陰道局部用藥（非口服）。取代茵若颯塞劑，原因：茵若颯使用後腹瀉。共開立28次/2條。"
+      "detail": "陰道局部用藥（非口服）。取代茵若颯塞劑，原因：茵若颯使用後腹瀉。共開立28次/2條。2026/12/20 確認已停用，停藥日期不詳。"
     },
     {
       "member": "M02",
       "name": "優潔通-Utrogestan (Progesterone) 100mg",
-      "status": "服用中",
+      "status": "已停藥",
       "dept": "婦產科",
       "timingDisplay": "晚飯後約8:00",
-      "detail": "賀爾蒙藥（黃體素），婦產科陳建廷醫師開立，軟膠囊。晚餐後約8:00服用。劑量頻率待藥單確認。"
+      "detail": "賀爾蒙藥（黃體素），婦產科陳建廷醫師開立，軟膠囊。晚餐後約8:00服用。劑量頻率待藥單確認。2026/12/20 確認已停用，停藥日期不詳。"
     },
     {
       "member": "M02",
@@ -1234,16 +1277,17 @@ body {
       "dept": "身心科/春霖",
       "timingDisplay": "晚上 1 次",
       "startDate": "2026-10-16",
-      "detail": "蘇春霖醫師開立，7 天份（觀察期）。2022 年曾服用（治殘尿感）。"
+      "detail": "蘇春霖醫師開立，晚上 1 次。2022 年曾服用（治殘尿感）。"
     },
     {
       "member": "M02",
       "name": "RIVOTRIL (2)",
       "status": "服用中",
       "dept": "身心科/春霖",
-      "timingDisplay": "晚上 1 次",
+      "timingDisplay": "晚上 1 次・每次半顆",
       "startDate": "2026-10-16",
-      "detail": "蘇春霖醫師開立，7 天份（觀察期）。"
+      "detail": "蘇春霖醫師開立。",
+      "adjustNote": "2026/12/9 起由 1 顆減為半顆（早上疲倦、開車有危險）"
     },
     {
       "member": "M02",
@@ -1252,25 +1296,46 @@ body {
       "dept": "身心科/春霖",
       "timingDisplay": "晚上 1 次",
       "startDate": "2026-10-16",
-      "detail": "蘇春霖醫師開立，7 天份（觀察期）。"
+      "detail": "蘇春霖醫師開立，晚上 1 次。"
     },
     {
       "member": "M02",
       "name": "BROMAZIN (6)",
-      "status": "服用中",
+      "status": "已停藥",
       "dept": "身心科/春霖",
       "timingDisplay": "晚上 1 次・每次半顆",
       "startDate": "2026-10-16",
-      "detail": "蘇春霖醫師開立，每次半顆，7 天份（觀察期）。"
+      "detail": "蘇春霖醫師開立，每次半顆。2026/12/9 因早上疲倦、開車有危險而停用。",
+      "stopDate": "2026-12-09"
     },
     {
       "member": "M02",
       "name": "TRYNOL (10)",
-      "status": "服用中",
+      "status": "已停藥",
       "dept": "身心科/春霖",
       "timingDisplay": "晚上 1 次",
       "startDate": "2026-10-16",
-      "detail": "蘇春霖醫師開立，7 天份（觀察期）。"
+      "detail": "蘇春霖醫師開立，7 天份（觀察期）。2026/10/21 藥單未列出，改開 TONE F.C.(10) 半顆。",
+      "stopDate": "2026-10-21"
+    },
+    {
+      "member": "M02",
+      "name": "CLOBAZAM (10)",
+      "status": "服用中",
+      "dept": "身心科/春霖",
+      "timingDisplay": "晚上 1 次",
+      "startDate": "2026-10-28",
+      "detail": "蘇春霖醫師開立。2026/10/28 起取代 TONE F.C.(10)。"
+    },
+    {
+      "member": "M02",
+      "name": "TONE F.C. (10)",
+      "status": "已停藥",
+      "dept": "身心科/春霖",
+      "timingDisplay": "晚上 1 次・每次半顆",
+      "startDate": "2026-10-21",
+      "stopDate": "2026-10-28",
+      "detail": "蘇春霖醫師開立（試藥期），4 天份。2026/10/28 改開 CLOBAZAM(10)。"
     },
     {
       "member": "M02",
@@ -1309,15 +1374,15 @@ body {
       "dept": "中醫科/新樓",
       "timingDisplay": "早、午、晚飯後",
       "startDate": "2026-07-07",
-      "detail": "乾燥症中醫輔助治療，7天份。組成：四物湯、天王補心丹、麥門冬、木瓜、清心蓮子飲、芍藥甘草湯、知柏地黃丸、枸杞子、菊花、龜板、夜交藤、陳皮。注意：天王補心丹、芍藥甘草湯與抗凝血藥物、抗血小板凝集藥並用者須慎用。"
+      "detail": "乾燥症中醫輔助治療，每日三次飯後。最後一次新樓藥單為 2026/8/11（21 天份 15 味方）；之後不再回診，改以該藥單找其他中醫師直接拿藥（2026/12/20 確認）。注意：天王補心丹、芍藥甘草湯與抗凝血藥物、抗血小板凝集藥並用者須慎用。"
     },
     {
       "member": "M02",
       "name": "苦瓜胜肽（保健食品）",
-      "status": "服用中",
+      "status": "已停藥",
       "dept": "保健食品",
       "timingDisplay": "早上空腹 2顆",
-      "detail": "保健食品，早上空腹吃。"
+      "detail": "保健食品，早上空腹吃。2026/12/20 確認已停用，停藥日期不詳。"
     },
     {
       "member": "M02",
@@ -1382,8 +1447,12 @@ body {
       "icon": "💊",
       "title": "高血壓用藥（協和家醫）",
       "importance": "高",
-      "detail": "侯醫師，每月回診拿藥",
-      "frequency": "每月一次"
+      "detail": "侯盈仲醫師，每月回診拿藥（每次 28 天份）。2026/12/3 起改服安普新 Exfopine 5/160mg。",
+      "frequency": "每月一次",
+      "lastDate": "2026-12-03",
+      "nextDate": "2026-12-31",
+      "nextNote": "依 28 天份推算",
+      "upcomingText": "高血壓回診拿藥（協和家醫）"
     },
     {
       "member": "M01",
@@ -1399,20 +1468,15 @@ body {
     },
     {
       "member": "M01",
-      "icon": "👁️",
-      "title": "眼科追蹤（慶明眼科）",
-      "importance": "高",
-      "detail": "陳昌文院長，白內障術後追蹤＋青光眼定期追蹤",
-      "frequency": "定期追蹤"
-    },
-    {
-      "member": "M01",
       "icon": "🦷",
       "title": "牙科植牙療程（家庭牙醫）",
       "importance": "中",
-      "detail": "2026/9/21 下排拔牙，10/19 裝暫時假牙，後續陸續植牙。下次回診日期待確認。<br>近期牙齦容易發炎，使用第一三共漱口水與牙膏觀察是否改善。",
+      "detail": "2026/9/21 下排拔牙，10/19 裝暫時假牙，後續陸續植牙。12/7、12/14、12/18 已回診。<br>原牙齦容易發炎，植牙後已改善。",
       "frequency": "依植牙療程安排",
-      "lastDate": "2026-10-19"
+      "lastDate": "2026-12-18",
+      "nextDate": "2026-12-24",
+      "nextNote": "14:40",
+      "upcomingText": "植牙回診（家庭牙醫，14:40）"
     },
     {
       "member": "M01",
@@ -1428,8 +1492,8 @@ body {
       "icon": "🏥",
       "title": "婦產部術後回診（奇美，吳銘斌醫師）",
       "importance": "高",
-      "detail": "陰道迷你吊帶手術(Mini Stop / APIS) 術後追蹤。6/29 回診正常。9/11 尿動力檢查結果正常。後續術後追蹤時間待確認。",
-      "lastDate": "2026-09-11"
+      "detail": "陰道迷你吊帶手術(Mini Stop / APIS) 術後追蹤。6/29 回診正常。9/11 尿動力檢查結果正常。11/6 術後回診（內容未提供）。",
+      "lastDate": "2026-11-06"
     },
     {
       "member": "M02",
@@ -1447,26 +1511,20 @@ body {
       "icon": "🌿",
       "title": "中醫科（新樓，盧漢霖醫師）",
       "importance": "中",
-      "detail": "乾燥症中醫輔助治療。地址：台南市東門路一段57號　電話：(06)2748316。8/11換藥為21天份15味方，8/31 後已有回診，日期與藥單待補。",
-      "lastDate": "2026-08-11"
+      "detail": "乾燥症中醫輔助治療。原於新樓醫院盧漢霖醫師處回診（最後一次 2026/8/11，21 天份 15 味方）。之後不再回診，改以最後一次藥單找其他中醫師直接拿藥，無固定回診時間（2026/12/20 確認）。",
+      "lastDate": "2026-08-11",
+      "frequency": "不再回診（依最後藥單於其他中醫師處拿藥）"
     },
     {
       "member": "M02",
       "icon": "🧠",
       "title": "身心科（春霖診所）",
-      "importance": "中",
-      "detail": "蘇春霖醫師。2023/7–2026/10 曾於樂行診所（李吉特醫師）就診，2026/10/16 轉回春霖診所，先開 1 週藥觀察。",
-      "frequency": "觀察期每週回診",
-      "lastDate": "2026-10-16",
-      "nextDate": "2026-10-23",
+      "importance": "高",
+      "detail": "蘇春霖醫師。2023/7–2026/10 曾於樂行診所（李吉特醫師）就診，2026/10/16 轉回春霖診所。試藥期：10/21、10/28 回診調藥，11 月取藥 1 次延續原方；12/9 因早上疲倦減藥（14 天份）。若換藥後穩定，可能直接延續拿藥。",
+      "frequency": "試藥期，依醫師安排",
+      "lastDate": "2026-12-09",
+      "nextDate": "2026-12-23",
       "upcomingText": "身心科回診（春霖診所，蘇春霖醫師）"
-    },
-    {
-      "member": "M02",
-      "icon": "💊",
-      "title": "賀爾蒙藥與保健品（婦產科）",
-      "importance": "中",
-      "detail": "婦產科陳建廷醫師開立，晚餐後約8:00服用。<br>保健品：葉黃素、魚油、B群（服用規律待確認）、苦瓜胜肽（早上空腹2顆）。"
     },
     {
       "member": "M02",
@@ -1498,18 +1556,28 @@ body {
       "lastDate": "2026-08-18",
       "nextDate": "2026-11-10",
       "upcomingText": "草菇婦科回診（詢問8/18抽血結果）"
+    },
+    {
+      "member": "M02",
+      "icon": "💆",
+      "title": "推拿（圓典）",
+      "importance": "低",
+      "detail": "2026/12/16 因左大腿內側痠痛推拿，判斷可能為肌肉流失，建議多做深蹲。",
+      "frequency": "依推拿師安排",
+      "lastDate": "2026-12-16",
+      "nextDate": "2027-01-20",
+      "nextNote": "20:00",
+      "upcomingText": "圓典推拿（20:00）"
     }
   ],
   "schedules": [
     {
       "member": "M02",
       "lines": [
-        "早上空腹 → 苦瓜胜肽（2顆）",
         "早餐後 → 奎寧、愛我津、中藥複方",
         "午餐後 → 愛我津、中藥複方",
-        "晚餐後 → 奎寧、愛我津、中藥複方、優潔通（約8:00）",
-        "晚上 → 春霖身心科 5 種（YUNGKEN、RIVOTRIL、SINLIHAUL、TRYNOL 各 1 顆，BROMAZIN 半顆）",
-        "睡前 → Premarin陰道乳膏"
+        "晚餐後 → 奎寧、愛我津、中藥複方",
+        "晚上 → 春霖身心科 4 種（YUNGKEN、SINLIHAUL、CLOBAZAM 各 1 顆，RIVOTRIL 半顆）"
       ]
     }
   ],
@@ -1548,21 +1616,6 @@ body {
       "member": "M02",
       "text": "奇美骨科初診（7/31，獨立診療線）醫師姓名、診斷、下次回診日期待補",
       "level": "alert"
-    },
-    {
-      "member": "M02",
-      "text": "中醫科（新樓）8/31 後回診日期與藥單待補",
-      "level": "alert"
-    },
-    {
-      "member": "M01",
-      "text": "牙科植牙療程（家庭牙醫）下次回診日期待確認",
-      "level": "alert"
-    },
-    {
-      "member": "M02",
-      "text": "婦產部術後追蹤（奇美，吳銘斌醫師）下次回診時間待確認",
-      "level": "alert"
     }
   ],
   "observations": [
@@ -1570,45 +1623,59 @@ body {
       "member": "M02",
       "date": "2026-06-29",
       "text": "媽反映晚上睡到一半喉嚨會卡卡想咳嗽",
-      "action": "持續觀察"
+      "action": "持續觀察",
+      "resolved": true,
+      "resolvedNote": "2026/12/20 確認已改善"
     },
     {
       "member": "M02",
       "date": "2026-06-29",
       "text": "媽反映洗完澡後身體發癢",
-      "action": "6/29 風免回診反映，林永章醫師建議可看皮膚科；持續觀察；7/24 陳宏安醫師建議改用滋潤型沐浴乳，加強保濕"
+      "action": "6/29 風免回診反映，林永章醫師建議可看皮膚科；持續觀察；7/24 陳宏安醫師建議改用滋潤型沐浴乳，加強保濕",
+      "resolved": true,
+      "resolvedNote": "2026/12/20 確認已改善"
     },
     {
       "member": "M01",
       "date": "2026-07-13",
       "dateDisplay": "近期",
       "text": "爸牙齦容易發炎",
-      "action": "使用第一三共漱口水與牙膏，觀察是否改善"
+      "action": "使用第一三共漱口水與牙膏，觀察是否改善",
+      "resolved": true,
+      "resolvedNote": "2026/12/20 確認已改善：植牙後牙齦不再發炎"
     },
     {
       "member": "M01",
       "date": "長期",
       "text": "爸夜間咳嗽",
-      "action": "持續觀察"
+      "action": "持續觀察",
+      "resolved": true,
+      "resolvedNote": "2026/12/20 確認已改善，不再發生"
     },
     {
       "member": "M01",
       "date": "2026-08-16",
       "dateDisplay": "近期",
       "text": "爸右後肋骨間歇疼痛，按壓右後肋間會痛，發作時伴隨喘不過氣感（非疼痛時不會喘），發作頻率很少，推測與肌肉緊繃有關",
-      "action": "8/16按摩後症狀明顯好轉；8/20奇美胸腔內科（謝俊民醫師）回診時一併提出，該次本就排定X光；8/20 回診後無新發展"
+      "action": "8/16按摩後症狀明顯好轉；8/20奇美胸腔內科（謝俊民醫師）回診時一併提出，該次本就排定X光；8/20 回診後無新發展",
+      "resolved": true,
+      "resolvedNote": "2026/12/20 確認已改善，不再發生"
     },
     {
       "member": "M02",
       "date": "2026-07-07",
       "text": "媽使用奎寧後大便軟、不成形",
-      "action": "持續觀察"
+      "action": "持續觀察",
+      "resolved": true,
+      "resolvedNote": "2026/12/20 確認已改善"
     },
     {
       "member": "M02",
       "date": "2026-07-17",
       "text": "媽腳踝卡卡，踩踏時像扭到",
-      "action": "去圓典推拿；7/17圓典推拿判斷為運動過度疲勞累積，建議①超慢跑時長縮短至30分鐘以下②超慢跑穿運動鞋（年紀增長腳底脂肪墊變薄，需加強保護）；持續觀察；7/31推拿處置提供者改至青海順氣（原圓典推拿已停止）"
+      "action": "去圓典推拿；7/17圓典推拿判斷為運動過度疲勞累積，建議①超慢跑時長縮短至30分鐘以下②超慢跑穿運動鞋（年紀增長腳底脂肪墊變薄，需加強保護）；持續觀察；7/31推拿處置提供者改至青海順氣（原圓典推拿已停止）",
+      "resolved": true,
+      "resolvedNote": "2026/12/20 確認已改善：如圓典推拿判斷，為腳底缺乏保護加上超慢跑過度所致；超慢跑時增加緩衝墊後已改善"
     },
     {
       "member": "M02",
@@ -1629,6 +1696,12 @@ body {
       "dateDisplay": "近期",
       "text": "草菇排便不順（約一週前，上次月經結束後開始），解便不乾淨感，需用力擠出小顆粒",
       "action": "持續觀察，若未改善或加劇，回診時提出"
+    },
+    {
+      "member": "M02",
+      "date": "2026-12-16",
+      "text": "媽左大腿內側痠痛",
+      "action": "12/16 圓典推拿判斷可能為肌肉流失，建議多做深蹲；下次推拿 2027/1/20 20:00"
     }
   ]
 }</script>
@@ -1864,19 +1937,32 @@ const App = {
     obsSection(items) {
       if (!items.length) return '';
       const f = this.fmt;
-      const rows = items.map(o => `<div class="obs-item">
+      const row = o => `<div class="obs-item">
           <div class="obs-date">${o.dateDisplay || f.slash(o.date)}</div>
           <div>
             <div>${o.text}</div>
             ${o.action ? `<div class="obs-action">▸ ${o.action}</div>` : ''}
+            ${o.resolved && o.resolvedNote ? `<div class="obs-action">✓ ${o.resolvedNote}</div>` : ''}
           </div>
-        </div>`);
+        </div>`;
+      const active   = items.filter(o => !o.resolved);
+      const resolved = items.filter(o => o.resolved);
+      const resolvedHtml = resolved.length
+        ? `<div class="stopped-toggle" onclick="App.section.toggleStopped(this, '▼ 查看已改善狀況', '▲ 隱藏已改善狀況')">
+          ▼ 查看已改善狀況
+        </div>
+        <div class="stopped-body">
+          ${resolved.map(row).join('\n          ')}
+        </div>` : '';
+      const activeHtml = active.length ? active.map(row).join('\n        ')
+        : '<div class="obs-item"><div></div><div style="color:var(--text-muted);">目前無觀察中的狀況</div></div>';
       return `<div class="section">
       <div class="section-header" onclick="App.section.toggle(this)">
         🩺 其他身體狀況 <span class="section-toggle">▲</span>
       </div>
       <div class="section-body">
-        ${rows.join('\n        ')}
+        ${activeHtml}
+        ${resolvedHtml}
       </div>
     </div>`;
     },
@@ -2054,11 +2140,11 @@ const App = {
 
     /* 展開舊用藥（點擊 stopped-toggle 時呼叫）
        v2 修正：原版初始狀態判斷錯誤導致第一次點擊無效 */
-    toggleStopped(el) {
+    toggleStopped(el, openText = '▼ 查看舊用藥（已停藥）', closeText = '▲ 隱藏舊用藥') {
       const body   = el.nextElementSibling;
       const isOpen = body.style.display === 'block';
       body.style.display = isOpen ? 'none' : 'block';
-      el.textContent = isOpen ? '▼ 查看舊用藥（已停藥）' : '▲ 隱藏舊用藥';
+      el.textContent = isOpen ? openText : closeText;
     },
   },
 
